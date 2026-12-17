@@ -116,7 +116,7 @@ main{padding:16px 16px 48px}
 .sheet{position:fixed;inset:0;z-index:2000;background:rgba(5,30,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet[hidden]{display:none}
 .sheet .card{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,30,40,.35)}
-.sethead{display:flex;justify-content:space-between;align-items:center}
+.sethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .sethead h2{font-size:24px;color:var(--deep)}
 .x{width:44px;padding:0;font-size:26px;background:var(--bg);color:var(--ink)}
 .hint{color:var(--muted);font-size:14px;margin:6px 0 12px}
@@ -330,7 +330,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
 <div id="tip" hidden role="tooltip"></div>
 <div id="settings" class="sheet" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="set-title">
-    <div class="sethead"><h2 id="set-title">Crossing limits</h2><button id="setclose" class="x" aria-label="Close">&times;</button></div>
+    <div class="sethead"><h2 id="set-title">Crossing limits</h2></div>
     <div class="presets" role="group" aria-label="Preset" id="presets"></div>
     <p class="for" id="setfor"></p>
     <form id="setform" novalidate>
@@ -541,11 +541,10 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset)} limits</span>`;
   }
   let lastFocus = null;
-  const openSettings = () => { lastFocus = document.activeElement; fillSettings(); $('settings').hidden = false; $('setclose').focus(); };
+  const openSettings = () => { lastFocus = document.activeElement; fillSettings(); $('settings').hidden = false; $('presets').querySelector('[aria-pressed=true]')?.focus({ focusVisible: false }); };
   const closeSettings = () => { $('settings').hidden = true; lastFocus?.focus?.(); };
   $('setbtn').addEventListener('click', e => { e.stopPropagation(); setMenu(false); openSettings(); });
   $('limchip').addEventListener('click', openSettings);
-  $('setclose').addEventListener('click', closeSettings);
   $('setdone').addEventListener('click', closeSettings);
   $('settings').addEventListener('click', e => { if (e.target === $('settings')) closeSettings(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) closeSettings(); });

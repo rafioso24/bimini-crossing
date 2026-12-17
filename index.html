@@ -108,6 +108,8 @@ main.v-cal .days{display:none}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff}
 .controls .ctl{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .controls .ctl .caret{opacity:.6}
+#toggle button{gap:5px;padding:0 12px}
+.boatic{flex:none}
 #viewtog{margin-left:auto}
 #viewtog button{padding:0 12px}
 #viewtog button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -274,6 +276,11 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   .controls{padding:8px 16px}
   .cbar{gap:6px}
   .seg button,.ctl{padding:0 12px;font-size:14px}
+}
+@media (max-width:420px){
+  .cbar{gap:6px}
+  #toggle button,#viewtog button,.controls .ctl{padding:0 9px;font-size:14px;gap:4px}
+  .controls .ctl .caret{display:none}
   .sea{height:48px}
 }
 </style>
@@ -532,6 +539,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   const hourName = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
   ['f-start', 'f-end'].forEach(id => $(id).innerHTML = Array.from({ length: 16 }, (_, i) => i + 5).map(h => `<option value="${h}">${hourName(h)}</option>`).join(''));
   const SLIDERS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  // Toggle boats: same drawing as the map boat, bigger for the bigger boat.
+  const BOAT_SVG = w => `<svg class="boatic" viewBox="0 0 36 22" width="${w}" height="${Math.round(w * 22 / 36)}" aria-hidden="true"><path d="M13 5h9l4 7H13z" fill="#ffc42e" stroke="#0b3b4f" stroke-width="2" stroke-linejoin="round"/><path d="M2 12h32l-6 7H7z" fill="#fff" stroke="#0b3b4f" stroke-width="2" stroke-linejoin="round"/><path d="M5 15h26" stroke="#10b5c4" stroke-width="2"/></svg>`;
   const CARET = '<svg class="caret" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   const PRESET_ICON = {
     'Family trip': '<span class="emo" aria-hidden="true">🧒</span>',
@@ -608,7 +617,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   $('cal').addEventListener('click', e => { const b = e.target.closest('button[data-date]'); if (b) { pick = b.dataset.date; drawCal(); } });
   try { const saved = localStorage.getItem('boat'); if (names.includes(saved)) boat = saved; } catch {}
 
-  $('toggle').innerHTML = names.map(n => `<button id="b-${n.split(' ')[0]}" data-boat="${esc(n)}" aria-label="${esc(n)}" title="${esc(n)}">${esc(n.split(' ').slice(0, 2).join(' '))}</button>`).join('');
+  $('toggle').innerHTML = names.map(n => `<button id="b-${n.split(' ')[0]}" data-boat="${esc(n)}" aria-label="${esc(n)}" title="${esc(n)}">${BOAT_SVG(n.startsWith('35') ? 28 : 19)}<span aria-hidden="true">${esc(n.split(' ')[0])}'</span></button>`).join('');
   // Phone menu: holds the boat toggle and the how-it-works note.
   const setMenu = open => { $('menu').classList.toggle('open', open); $('menubtn').setAttribute('aria-expanded', open); };
   $('menubtn').addEventListener('click', e => { e.stopPropagation(); setMenu(!$('menu').classList.contains('open')); });

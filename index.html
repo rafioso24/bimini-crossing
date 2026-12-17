@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .next .g{background:light-dark(#dcf5e3,#123d22);box-shadow:0 6px 0 #2e9e58}.next .g strong{color:light-dark(#1d7a40,#7ee0a0)}
 .next .y{background:light-dark(#fff2c6,#3f330b);box-shadow:0 6px 0 #e0a100}.next .y strong{color:light-dark(#9a6b00,#ffd36b)}
 .next .r{background:light-dark(#ffe3dd,#4a1f18);box-shadow:0 6px 0 #e0533d}.next .r strong{color:light-dark(#c23a25,#ff9d8c)}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;font-size:14px;color:#f2fffe;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;font-size:14px;color:#05505a;font-weight:700}
 
 /* Animated sea under the header. Its size follows today's waves. */
 .sea{position:relative;height:64px;background:var(--low);overflow:hidden}
@@ -79,8 +79,9 @@ main{padding:16px 16px 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .menubtn{display:none}
 .viewtog,.cal{display:none}
-.setbtn{display:inline-flex;align-items:center;gap:8px;margin-left:10px;vertical-align:top;margin-top:20px;background:rgba(255,255,255,.25);color:#fff}
-.chip{min-height:32px;padding:0 14px;font-size:13px;background:rgba(255,255,255,.25);color:#fff}
+.setbtn{display:inline-flex;align-items:center;gap:8px;margin-left:10px;vertical-align:top;margin-top:20px;background:#fff;color:var(--deep);box-shadow:0 2px 6px rgba(0,80,100,.2)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;font-size:14px;background:#fff;color:#05505a;box-shadow:0 2px 6px rgba(0,80,100,.2)}
+.chip svg{width:16px;height:16px}
 .sheet{position:fixed;inset:0;z-index:2000;background:rgba(5,30,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .sheet[hidden]{display:none}
 .sheet .card{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,30,40,.35)}
@@ -383,10 +384,22 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
       let last = -1;
       const popUp = () => {
         let k; do k = Math.floor(Math.random() * CRITTERS.length); while (k === last); last = k;
-        const [kind, svg] = CRITTERS[k], b = map.getBounds();
-        // Stay on open water between the Florida coast and Bimini, inside the view.
-        const lon = Math.max(-80.02, b.getWest() + 0.1) + Math.random() * (Math.min(-79.42, b.getEast() - 0.1) - Math.max(-80.02, b.getWest() + 0.1));
-        const lat = b.getSouth() + (0.2 + Math.random() * 0.6) * (b.getNorth() - b.getSouth());
+        const [kind, svg] = CRITTERS[k], b = map.getBounds(), box = map.getContainer().getBoundingClientRect();
+        // Pick open water away from the route line, buoys and their labels. Try a few spots.
+        const segDist = (p, a, c) => { const dx = c.x - a.x, dy = c.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); };
+        const routePx = pts.map(q => map.latLngToContainerPoint(q));
+        const labels = [...map.getContainer().querySelectorAll('.leaflet-tooltip, .leaflet-popup')].map(el => { const r = el.getBoundingClientRect(); return { l: r.left - box.left - 30, r: r.right - box.left + 30, t: r.top - box.top - 30, b: r.bottom - box.top + 30 }; });
+        const west = Math.max(-80.02, b.getWest() + 0.05), east = Math.min(-79.42, b.getEast() - 0.05);
+        let lat, lon, ok = false;
+        for (let tries = 0; tries < 40 && !ok; tries++) {
+          lon = west + Math.random() * (east - west);
+          lat = b.getSouth() + (0.12 + Math.random() * 0.76) * (b.getNorth() - b.getSouth());
+          const pt = map.latLngToContainerPoint([lat, lon]);
+          const nearRoute = routePx.slice(1).some((c, i) => segDist(pt, routePx[i], c) < 55);
+          const nearLabel = labels.some(r => pt.x > r.l && pt.x < r.r && pt.y > r.t && pt.y < r.b);
+          ok = !nearRoute && !nearLabel;
+        }
+        if (!ok) { setTimeout(popUp, 3000); return; }
         const m = window.L.marker([lat, lon], { interactive: false, keyboard: false,
           icon: window.L.divIcon({ className: 'critter ' + kind, iconSize: [44, 30], iconAnchor: [22, 26], html: svg }) }).addTo(map);
         setTimeout(() => m.getElement()?.classList.add('bye'), 3600);
@@ -424,6 +437,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   const reanalyze = () => { if (raw) days = analyze(raw); draw(); };
   const hourName = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
   ['f-start', 'f-end'].forEach(id => $(id).innerHTML = Array.from({ length: 16 }, (_, i) => i + 5).map(h => `<option value="${h}">${hourName(h)}</option>`).join(''));
+  const SLIDERS = $('setbtn').querySelector('svg').outerHTML;
   const FIELDS = ['wave', 'period', 'wind', 'gust', 'north', 'advisory'];
   function fillSettings() {
     $('presets').innerHTML = [...Object.keys(PRESETS), ...(preset === 'Custom' ? ['Custom'] : [])]
@@ -432,7 +446,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     FIELDS.forEach(k => $('f-' + k).value = L[boat][k]);
     $('f-start').value = CONFIG.windowStart; $('f-end').value = CONFIG.windowEnd;
     $('setreset').disabled = preset === 'Custom';
-    $('limchip').textContent = `${preset} limits`;
+    $('limchip').innerHTML = SLIDERS + `<span>${esc(preset)} limits</span>`;
   }
   let lastFocus = null;
   const openSettings = () => { lastFocus = document.activeElement; fillSettings(); $('settings').hidden = false; $('setclose').focus(); };
@@ -463,7 +477,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     saveSettings(); fillSettings(); reanalyze();
   });
   $('setform').addEventListener('submit', e => e.preventDefault());
-  $('limchip').textContent = `${preset} limits`;
+  $('limchip').innerHTML = SLIDERS + `<span>${esc(preset)} limits</span>`;
   let boat = names[0], days = null, alerts = { features: [] }, tileByDate = {}, view = 'list', pick = null;
   try { if (localStorage.getItem('view') === 'cal') view = 'cal'; } catch {}
   function setView(v) {

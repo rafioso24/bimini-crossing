@@ -103,32 +103,52 @@ function analyze(data) {
   const list = [...days.entries()];
   const t0 = list.findIndex(([date]) => date >= today);
   return list.map(([date, hours], idx) => {
-    const max = k => Math.max(...hours.map(h => h[k] ?? -1));
-    const waves = hours.filter(h => h.wave != null);
-    const periods = hours.filter(h => h.period != null).map(h => h.period);
-    const worst = {
-      wind: r1(max('wind')), gust: r1(max('gust')), north: r1(max('north')),
-      wave: waves.length ? r1(max('wave')) : null,
-      period: periods.length ? r1(Math.min(...periods)) : null,
-      ...windDir(hours),
+    const summary = hs => {
+      const max = k => Math.max(...hs.map(h => h[k] ?? -1));
+      const waves = hs.filter(h => h.wave != null);
+      const periods = hs.filter(h => h.period != null).map(h => h.period);
+      return {
+        wind: r1(max('wind')), gust: r1(max('gust')), north: r1(max('north')),
+        wave: waves.length ? r1(max('wave')) : null,
+        period: periods.length ? r1(Math.min(...periods)) : null,
+        ...windDir(hs),
+      };
     };
+    const worst = summary(hours);
     const dayStart = zonedTime(date, CONFIG.windowStart), dayEnd = zonedTime(date, CONFIG.windowEnd + 1);
     // Past days skip advisories: NWS only lists alerts that are active now.
     const dayAlerts = date < today ? [] : alerts.filter(a => a.start < dayEnd && a.end > dayStart);
     const boats = {};
+    const hr = h => (h % 12 || 12) + (h < 12 ? 'a' : 'p');
     for (const [name, lim] of Object.entries(CONFIG.boats)) {
-      const no = [], caution = [];
+      // An hour is rough if it breaks any limit. A day passes when more than half its hours are not rough.
+      const rough = hours.map(h => (h.wave != null && h.wave > lim.wave) || (h.period != null && h.period < lim.period)
+        || h.wind > lim.wind || h.gust > lim.gust || h.north > lim.north);
+      const clear = hours.filter((h, i) => !rough[i]);
+      const nRough = rough.filter(Boolean).length;
+      const passes = clear.length > hours.length / 2;
+      // Stats show the hours you would cross in on a good day, and the whole day otherwise.
+      const stats = passes && nRough ? summary(clear) : worst;
+      const no = [], caution = [], info = [];
       if (worst.wave == null) caution.push('No wave forecast this far out');
-      else if (worst.wave > lim.wave) no.push(`Waves ${worst.wave} ft (max ${lim.wave})`);
-      if (worst.period != null && worst.period < lim.period) no.push(`Wave period ${worst.period} s (min ${lim.period})`);
-      if (worst.wind > lim.wind) no.push(`Wind ${worst.wind} kt (max ${lim.wind})`);
-      if (worst.gust > lim.gust) no.push(`Gusts ${worst.gust} kt (max ${lim.gust})`);
-      if (worst.north > lim.north) no.push(`North wind ${worst.north} kt against the Gulf Stream (max ${lim.north})`);
+      if (!passes) {
+        no.push(`Rough ${nRough} of ${hours.length} hours`);
+        if (worst.wave != null && worst.wave > lim.wave) no.push(`Waves up to ${worst.wave} ft (max ${lim.wave})`);
+        if (worst.period != null && worst.period < lim.period) no.push(`Wave period down to ${worst.period} s (min ${lim.period})`);
+        if (worst.wind > lim.wind) no.push(`Wind up to ${worst.wind} kt (max ${lim.wind})`);
+        if (worst.gust > lim.gust) no.push(`Gusts up to ${worst.gust} kt (max ${lim.gust})`);
+        if (worst.north > lim.north) no.push(`North wind up to ${worst.north} kt against the Gulf Stream (max ${lim.north})`);
+      } else if (nRough) {
+        // Longest run of calm hours: the best time to go.
+        let best = [0, -1], start = null;
+        rough.concat(true).forEach((r, i) => { if (!r && start == null) start = i; if (r && start != null) { if (i - 1 - start > best[1] - best[0]) best = [start, i - 1]; start = null; } });
+        info.push(`Rough ${nRough} of ${hours.length} hours. Best window ${hr(hours[best[0]].hour)} to ${hr(hours[best[1]].hour)}`);
+      }
       for (const a of dayAlerts) {
         if (a.level === 'severe' || lim.advisory === 'nogo') no.push(`NWS ${a.event}`);
         else caution.push(`NWS ${a.event}`);
       }
-      boats[name] = { verdict: no.length ? 'nogo' : caution.length ? 'caution' : 'go', reasons: [...no, ...caution] };
+      boats[name] = { verdict: no.length ? 'nogo' : caution.length ? 'caution' : 'go', reasons: [...no, ...caution, ...info], stats, rough };
     }
     return { date, past: date < today, early: idx - t0 >= CONFIG.firmDays, worst, hours, boats, alerts: dayAlerts };
   });

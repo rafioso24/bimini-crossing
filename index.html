@@ -608,7 +608,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const gap = (a, b) => Math.round((new Date(b.date + 'T12:00:00') - new Date(a.date + 'T12:00:00')) / 864e5);
     // Return: the next good day after the crossing day.
     const ret = first && go.find(d => d.date > first.date);
-    const card = (title, d, none, tone) => `<div class="${tone}"><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? (d.early ? 'Early look, check again closer in' : `Wind ${d.worst.wind} kt, waves ${d.worst.wave} ft`) : 'Keep watching'}</span></div>`;
+    const card = (title, d, none, tone) => `<div class="${tone}"><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? (d.early ? 'Early look, check again closer in' : `Wind ${d.boats[boat].stats.wind} kt, waves ${d.boats[boat].stats.wave} ft`) : 'Keep watching'}</span></div>`;
     $('next').innerHTML = `
       ${card('Next good crossing', first, 'None', first ? 'g' : 'r')}
       ${card('Next good return', ret, 'None', !ret ? 'r' : gap(first, ret) <= 7 ? 'g' : 'y')}`;
@@ -621,7 +621,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const allWaves = days.flatMap(d => d.hours.map(h => h.wave)).filter(x => x != null);
     const yMax = Math.max(4, Math.ceil(Math.max(lim.wave, ...allWaves) / 2) * 2);
     const tiles = days.map(d => {
-      const w = d.worst, b = d.boats[boat];
+      const b = d.boats[boat], w = b.stats;
       return `<article class="day${d.past ? ' past' : d.early ? ' early' : ''}${d.date === todayISO() ? ' today' : ''}${!d.past && b.verdict === 'go' ? ' go-day' : ''}">
         <h3><span>${fmtDay(d.date)}</span><span class="tag">${!d.past && d.early ? 'Early' : ''}</span></h3>
         <div class="verdict ${b.verdict}">${ICON[b.verdict]}<b>${label[b.verdict]}</b></div>

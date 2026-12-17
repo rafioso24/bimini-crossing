@@ -90,7 +90,10 @@ main{padding:16px 16px 48px}
 .x{width:44px;padding:0;font-size:26px;background:var(--bg);color:var(--ink)}
 .hint{color:var(--muted);font-size:14px;margin:6px 0 12px}
 .presets{display:flex;gap:4px;background:var(--bg);border-radius:999px;padding:4px}
-.presets button{flex:1;background:transparent;color:var(--ink)}
+.presets button{flex:1;white-space:nowrap;padding:0 10px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--ink)}
+.presets svg{width:20px;height:20px;flex:none}
+.presets .cr{stroke:var(--bg)}.presets button[aria-pressed=true] .cr{stroke:var(--deep)}
+.chip .cr{stroke:#fff}
 .presets button[aria-pressed=true]{background:var(--deep);color:#fff}
 .for{font-size:14px;font-weight:700;color:var(--muted);margin:14px 0 4px}
 #setform{display:grid;gap:4px}
@@ -99,7 +102,10 @@ main{padding:16px 16px 48px}
 #setform input,#setform select{font:600 16px 'Nunito Sans',sans-serif;height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px}
 #setform input{width:5.5em;text-align:right}
 #setform input:focus-visible,#setform select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
-#setform label i{font-style:normal;width:1.4em}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:8px 0 4px;border-bottom:2px dotted var(--line)}
+#setform .sl label{display:block;font-weight:700;padding:0;border:0}
+.sl output{font:600 18px Outfit,sans-serif;color:var(--deep)}
+#setform .sl input{grid-column:1/-1;width:100%;height:36px;margin:0;padding:0;border:0;background:none;accent-color:var(--deep);cursor:pointer}
 #setform small{color:var(--muted);font-size:13px;margin:-2px 0 4px}
 .setfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .setfoot button{background:var(--deep);color:#fff}
@@ -269,12 +275,12 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     <div class="presets" role="group" aria-label="Preset" id="presets"></div>
     <p class="for" id="setfor"></p>
     <form id="setform" novalidate>
-      <label>Max wave height<span><input id="f-wave" type="number" inputmode="decimal" step="0.5" min="0.5" max="12"><i>ft</i></span></label>
-      <label>Min wave period<span><input id="f-period" type="number" inputmode="decimal" step="0.5" min="2" max="15"><i>s</i></span></label>
+      <div class="sl"><label for="f-wave">Max wave height</label><output id="o-wave" for="f-wave"></output><input id="f-wave" type="range" min="0.5" max="10" step="0.5" data-u="ft"></div>
+      <div class="sl"><label for="f-period">Min wave period</label><output id="o-period" for="f-period"></output><input id="f-period" type="range" min="2" max="12" step="0.5" data-u="s"></div>
       <small>Shorter period means steeper, choppier waves.</small>
-      <label>Max wind<span><input id="f-wind" type="number" inputmode="numeric" step="1" min="2" max="40"><i>kt</i></span></label>
-      <label>Max gusts<span><input id="f-gust" type="number" inputmode="numeric" step="1" min="2" max="50"><i>kt</i></span></label>
-      <label>Max north wind<span><input id="f-north" type="number" inputmode="numeric" step="1" min="0" max="40"><i>kt</i></span></label>
+      <div class="sl"><label for="f-wind">Max wind</label><output id="o-wind" for="f-wind"></output><input id="f-wind" type="range" min="2" max="35" step="1" data-u="kt"></div>
+      <div class="sl"><label for="f-gust">Max gusts</label><output id="o-gust" for="f-gust"></output><input id="f-gust" type="range" min="2" max="45" step="1" data-u="kt"></div>
+      <div class="sl"><label for="f-north">Max north wind</label><output id="o-north" for="f-north"></output><input id="f-north" type="range" min="0" max="30" step="1" data-u="kt"></div>
       <small>Wind from the north runs against the Gulf Stream and stacks up steep seas.</small>
       <label>Small craft advisory<span><select id="f-advisory"><option value="nogo">Stay docked</option><option value="caution">Iffy</option></select></span></label>
       <label>Crossing window<span><select id="f-start"></select> to <select id="f-end"></select></span></label>
@@ -434,15 +440,20 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   const hourName = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
   ['f-start', 'f-end'].forEach(id => $(id).innerHTML = Array.from({ length: 16 }, (_, i) => i + 5).map(h => `<option value="${h}">${hourName(h)}</option>`).join(''));
   const SLIDERS = $('setbtn').querySelector('svg').outerHTML;
+  const PRESET_ICON = {
+    'Family trip': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="4.5" r="2.5"/><path d="M8 8v7M8 10l-3.5 3M8 10l3.5 3M8 15l-2.5 6M8 15l2.5 6"/><circle cx="17.5" cy="10" r="2"/><path d="M17.5 13v4M17.5 14.5l-2.5 2M17.5 14.5l2.5 2M17.5 17l-1.8 4M17.5 17l1.8 4"/></svg>',
+    'Guys trip': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h14c4 0 5-3 4-6l-1.5-7c-.2-1.5.5-2.5 0-4-.5-1.5-3-2-4.5-1l-2 1.5c-1 1-.5 2.5 1 3l1 5.5c-1.5-1.5-4-2.5-6.5-1.5-2 .8-3.5 2.5-5.5 3z" fill="currentColor"/><path class="cr" d="M8 16.5c1.5-1.5 3.5-1.5 5-.5" fill="none" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  };
   const FIELDS = ['wave', 'period', 'wind', 'gust', 'north', 'advisory'];
   function fillSettings() {
     $('presets').innerHTML = [...Object.keys(PRESETS), ...(preset === 'Custom' ? ['Custom'] : [])]
-      .map(n => `<button type="button" data-p="${esc(n)}" aria-pressed="${n === preset}">${esc(n)}</button>`).join('');
+      .map(n => `<button type="button" data-p="${esc(n)}" aria-pressed="${n === preset}">${PRESET_ICON[n] || SLIDERS}${esc(n)}</button>`).join('');
     $('setfor').textContent = `Limits for the ${boat}`;
     FIELDS.forEach(k => $('f-' + k).value = L[boat][k]);
+    FIELDS.filter(k => k !== 'advisory').forEach(k => $('o-' + k).textContent = `${L[boat][k]} ${$('f-' + k).dataset.u}`);
     $('f-start').value = CONFIG.windowStart; $('f-end').value = CONFIG.windowEnd;
     $('setreset').disabled = preset === 'Custom';
-    $('limchip').innerHTML = SLIDERS + `<span>${esc(preset)} limits</span>`;
+    $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset)} limits</span>`;
   }
   let lastFocus = null;
   const openSettings = () => { lastFocus = document.activeElement; fillSettings(); $('settings').hidden = false; $('setclose').focus(); };
@@ -473,7 +484,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     saveSettings(); fillSettings(); reanalyze();
   });
   $('setform').addEventListener('submit', e => e.preventDefault());
-  $('limchip').innerHTML = SLIDERS + `<span>${esc(preset)} limits</span>`;
+  $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset)} limits</span>`;
   let boat = names[0], days = null, alerts = { features: [] }, tileByDate = {}, view = 'list', pick = null;
   try { if (localStorage.getItem('view') === 'cal') view = 'cal'; } catch {}
   function setView(v) {

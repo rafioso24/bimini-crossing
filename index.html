@@ -126,6 +126,7 @@ main{padding:16px 16px 48px}
 .setfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .setfoot button{background:var(--deep);color:#fff}
 .setfoot .ghost{background:var(--bg);color:var(--ink)}
+.setfoot .ghost:disabled{opacity:.45;cursor:default}
 .cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dw{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
 .cal button{aspect-ratio:1;min-height:44px;padding:0;border-radius:12px;font:600 16px Outfit,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
@@ -495,7 +496,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     FIELDS.forEach(k => $('f-' + k).value = L[boat][k]);
     FIELDS.filter(k => k !== 'advisory').forEach(k => $('o-' + k).textContent = `${L[boat][k]} ${$('f-' + k).dataset.u}`);
     $('f-start').value = CONFIG.windowStart; $('f-end').value = CONFIG.windowEnd;
-    $('setreset').disabled = preset === 'Custom';
+    $('setreset').disabled = preset !== 'Custom';
+    $('setreset').textContent = `Reset to ${vibe}`;
     $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset)} limits</span>`;
   }
   let lastFocus = null;
@@ -512,7 +514,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const was = vibe; preset = vibe = b.dataset.p; applyPreset(preset); applyTheme(); saveSettings(); fillSettings(); reanalyze();
     if (preset === 'Guys trip' && was !== 'Guys trip') launch();
   });
-  $('setreset').addEventListener('click', () => { if (PRESETS[preset]) { applyPreset(preset); saveSettings(); fillSettings(); reanalyze(); } });
+  $('setreset').addEventListener('click', () => { preset = vibe; applyPreset(preset); saveSettings(); fillSettings(); reanalyze(); });
   $('setform').addEventListener('input', e => {
     const id = e.target.id;
     if (id === 'f-start' || id === 'f-end') {

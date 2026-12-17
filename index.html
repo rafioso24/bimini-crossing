@@ -22,7 +22,6 @@
 :root.guys header{background:linear-gradient(180deg,#06121f,#0b2436 60%,#123a4c)}
 :root.guys .bar{color:#cfeff2}
 :root.guys .chip{background:var(--panel);color:var(--ink)}
-:root.guys .leaflet-tile-pane{filter:brightness(.62) saturate(.85) hue-rotate(-8deg)}
 #launch{position:fixed;inset:0;z-index:3000;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(4,20,32,.75),rgba(4,20,32,.35) 75%);animation:lfade 2.3s ease forwards}
 #launch svg{width:min(560px,92vw);overflow:visible}
 #launch .wave{transform-origin:200px 230px;animation:lwave 2.3s ease-out forwards}
@@ -102,6 +101,7 @@ main.v-cal .days{display:none}
 /* One control bar: same height, shape and colors for every control. */
 .controls{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:10px 16px;border-bottom:1px solid var(--line)}
 .cbar{display:flex;align-items:flex-end;gap:10px}
+.ctitle{font:700 13px 'Nunito Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--deep);margin:0 0 4px 2px}
 .cgrp{display:flex;flex-direction:column;gap:3px;flex:none}
 .clabel{font-size:12px;font-weight:700;color:var(--muted);padding-left:12px;line-height:1.2}
 .seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:3px;gap:2px;box-shadow:inset 0 0 0 2px var(--line);flex:none}
@@ -300,12 +300,12 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <div class="next" id="next"></div>
   <div class="bar"><span id="updated">Loading forecasts</span></div>
 </div></header>
-<nav class="controls" aria-label="Forecast settings"><div class="wrap cbar">
+<nav class="controls" aria-labelledby="settitle"><div class="wrap"><h2 class="ctitle" id="settitle">Settings</h2><div class="cbar">
   <div class="cgrp"><span class="clabel" id="boatlabel">Boat size</span><div class="seg" role="group" aria-labelledby="boatlabel" id="toggle"></div></div>
   <div class="cgrp"><span class="clabel" aria-hidden="true">Limits</span><button id="limchip" class="ctl chip" aria-haspopup="dialog"></button></div>
   <div class="cgrp" id="viewgrp"><span class="clabel" id="viewlabel">View</span><div class="seg" role="group" aria-labelledby="viewlabel" id="viewtog"><button data-v="list" title="List"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg><span>List</span></button><button data-v="cal" title="Calendar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button></div></div>
 
-</div></nav>
+</div></div></nav>
 <main><div class="wrap">
   <div id="alerts"></div>
   <div id="cal" class="cal"></div>
@@ -546,7 +546,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   const BOAT_SVG = w => `<svg class="boatic" viewBox="0 0 40 24" width="${w}" height="${Math.round(w * 24 / 40)}" aria-hidden="true"><path d="M3 8.5h4.5l.8 5.5H3.4z" fill="#2b2f36"/><rect x="4.2" y="13.5" width="2" height="6.5" rx=".8" fill="#2b2f36"/><path d="M8 12.5 38 10.5c-1.5 3.5-4 7-7.5 9H10z" fill="#fff" stroke="#0b3b4f" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 16.8 35 15.4" stroke="#1e6fd9" stroke-width="1.8"/><path d="M18.5 3.5v8M25.5 3.5v7.5" stroke="#0b3b4f" stroke-width="1.4"/><rect x="15.5" y="1.6" width="13.5" height="2.6" rx="1.2" fill="#1e6fd9" stroke="#0b3b4f" stroke-width="1.2"/><path d="M19 11.5V8.5h4.5l1.5 2.6z" fill="#fff" stroke="#0b3b4f" stroke-width="1.4" stroke-linejoin="round"/><path d="M23.5 8.5l1.3-1.8" stroke="#0b3b4f" stroke-width="1.2" stroke-linecap="round"/></svg>`;
   const CARET = '<svg class="caret" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   const PRESET_ICON = {
-    'Family trip': '<span class="emo" aria-hidden="true">🧒</span>',
+    'Family trip': '<span class="emo" aria-hidden="true">💃</span>',
     'Guys trip': '<span class="emo" aria-hidden="true">💪</span>',
   };
   const FIELDS = ['wave', 'period', 'wind', 'gust', 'north', 'advisory'];

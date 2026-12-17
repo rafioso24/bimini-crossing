@@ -53,6 +53,9 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .next small{color:var(--muted);font-size:15px;font-weight:700}
 .next strong{display:block;font:600 clamp(26px,3.4vw,36px)/1.1 Fredoka,sans-serif;margin-top:4px;color:var(--deep)}
 .next span{color:var(--muted);font-size:14px}
+.next .g{background:light-dark(#dcf5e3,#123d22);box-shadow:0 6px 0 #2e9e58}.next .g strong{color:light-dark(#1d7a40,#7ee0a0)}
+.next .y{background:light-dark(#fff2c6,#3f330b);box-shadow:0 6px 0 #e0a100}.next .y strong{color:light-dark(#9a6b00,#ffd36b)}
+.next .r{background:light-dark(#ffe3dd,#4a1f18);box-shadow:0 6px 0 #e0533d}.next .r strong{color:light-dark(#c23a25,#ff9d8c)}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;font-size:14px;color:#f2fffe;font-weight:600}
 
 /* Animated sea under the header. Its size follows today's waves. */
@@ -278,12 +281,14 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const go = ahead.filter(d => d.boats[boat].verdict === 'go');
     const first = go[0];
     drawSea(ahead[0], lim);
+    // Days between two forecast days.
+    const gap = (a, b) => Math.round((new Date(b.date + 'T12:00:00') - new Date(a.date + 'T12:00:00')) / 864e5);
     // Return: the next good day after the crossing day.
     const ret = first && go.find(d => d.date > first.date);
-    const card = (title, d, none) => `<div><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? (d.early ? 'Early look, check again closer in' : `Wind ${d.worst.wind} kt, waves ${d.worst.wave} ft`) : 'Keep watching'}</span></div>`;
+    const card = (title, d, none, tone) => `<div class="${tone}"><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? (d.early ? 'Early look, check again closer in' : `Wind ${d.worst.wind} kt, waves ${d.worst.wave} ft`) : 'Keep watching'}</span></div>`;
     $('next').innerHTML = `
-      ${card('Next good crossing', first, 'None')}
-      ${card('Next good return', ret, 'None')}`;
+      ${card('Next good crossing', first, 'None', first ? 'g' : 'r')}
+      ${card('Next good return', ret, 'None', !ret ? 'r' : gap(first, ret) <= 7 ? 'g' : 'y')}`;
 
     $('alerts').innerHTML = alerts.error
       ? `<div class="alert">Could not load NWS alerts (${esc(alerts.error)}). Check them yourself before you go.</div>` : '';

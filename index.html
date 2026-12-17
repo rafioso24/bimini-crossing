@@ -218,7 +218,13 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
 .err{background:var(--no-bg);color:var(--no);padding:16px;border-radius:14px;font-weight:600}
 @media (prefers-reduced-motion:no-preference){.day{transition:transform .15s}.day:not(.past):hover{transform:translateY(-3px) rotate(-.4deg)}}
 
-@media(max-width:760px){
+/* Narrow desktop tiles: shrink the verdict pill so it never spills out. */
+.day{container-type:inline-size}
+@container (max-width:190px){.chartx span:nth-child(even){visibility:hidden}}
+@container (max-width:170px){.verdict{font-size:14px;padding-left:8px;padding-right:8px;gap:4px}.verdict svg{width:16px;height:16px}}
+/* Tablets use the phone layout with a centered column, so lines stay readable. */
+@media (min-width:600px) and (max-width:1099px){.days,.cal,.viewtog,.loader{max-width:720px;margin-left:auto;margin-right:auto}}
+@media(max-width:1099px){
   .week{grid-template-columns:minmax(0,1fr)}.week>*{grid-column:auto;grid-row:auto;order:var(--o)}.blank{display:none}
   header{padding:20px 16px 6px}
   header h1{font-size:30px}
@@ -390,7 +396,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const pts = CONFIG.points.map(p => [p.lat, p.lon]);
     window.L.polyline(pts, { color: '#0a5c8a', weight: 3, dashArray: '6 6' }).addTo(map);
     // On phones the full labels overlap, so open the details on tap.
-    const narrow = matchMedia('(max-width:760px)').matches;
+    const narrow = matchMedia('(max-width:1099px)').matches;
     // Red and white safe-water buoys mark the forecast points.
     const buoyIcon = window.L.divIcon({ className: 'buoy', iconSize: [34, 44], iconAnchor: [17, 38], tooltipAnchor: [0, 0], popupAnchor: [0, -38],
       html: '<svg viewBox="0 0 26 34" width="34" height="44"><defs><clipPath id="bb"><path d="M7 27 10 10h6l3 17z"/></clipPath></defs>'
@@ -607,7 +613,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   $('menubtn').addEventListener('click', e => { e.stopPropagation(); setMenu(!$('menu').classList.contains('open')); });
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) setMenu(false); });
   // On phones, "Limits by boat" and "How it decides" live in the menu. On desktop they stay below the days.
-  const phoneMQ = matchMedia('(max-width: 760px)'), rulesHome = document.querySelector('main');
+  const phoneMQ = matchMedia('(max-width: 1099px)'), rulesHome = document.querySelector('main');
   const placeLimits = () => phoneMQ.matches ? $('menu').append($('rules')) : rulesHome.append($('rules'));
   placeLimits(); phoneMQ.addEventListener('change', placeLimits);
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });

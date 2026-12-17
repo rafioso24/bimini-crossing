@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bimini Crossing Windows</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -236,6 +237,11 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   .menu .toggle button[aria-pressed=true]{background:var(--deep);color:#fff}
   .menu .note{margin:0;color:var(--ink)}
   .menu .note a{color:var(--deep)}
+  .menu{max-height:calc(100dvh - 90px);overflow:auto}
+  .menu .rules{display:grid;gap:14px;margin:0;padding:0;background:none;box-shadow:none;grid-template-columns:1fr}
+  .menu .rules>div{padding:12px 0 0;box-shadow:none;border-radius:0;background:none;border-top:2px dotted var(--line)}
+  .menu .rules h2{font-size:18px;margin:4px 0 6px}
+  .menu .rules table,.menu .rules ul{font-size:14px}
   .day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start;padding:14px}
   .day h3{align-self:center}
   .day .verdict{margin:0;justify-self:end}
@@ -268,7 +274,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <div class="viewtog" role="group" aria-label="View" id="viewtog"><button data-v="list">List</button><button data-v="cal">Calendar</button></div>
   <div id="cal" class="cal"></div>
   <div class="days" id="days"></div>
-  <section class="rules">
+  <section class="rules" id="rules">
     <div>
       <h2>Limits by boat</h2>
       <table><thead><tr id="limhead"></tr></thead><tbody id="limits"></tbody></table>
@@ -566,6 +572,10 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   const setMenu = open => { $('menu').classList.toggle('open', open); $('menubtn').setAttribute('aria-expanded', open); };
   $('menubtn').addEventListener('click', e => { e.stopPropagation(); setMenu(!$('menu').classList.contains('open')); });
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) setMenu(false); });
+  // On phones, "Limits by boat" and "How it decides" live in the menu. On desktop they stay below the days.
+  const phoneMQ = matchMedia('(max-width: 760px)'), rulesHome = document.querySelector('main');
+  const placeLimits = () => phoneMQ.matches ? $('menu').append($('rules')) : rulesHome.append($('rules'));
+  placeLimits(); phoneMQ.addEventListener('change', placeLimits);
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   $('toggle').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

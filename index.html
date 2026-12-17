@@ -16,6 +16,23 @@
   --cau:light-dark(#b86e00,#ffc46b);--cau-bg:light-dark(#fff0cc,#3f300b);
   --top:#0aa7c0;--mid:#2cc6cf;--low:#8fe3dc}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Guys trip: night mode for the whole app */
+:root.guys{--top:#06121f;--mid:#0b2436 60%;--low:#123a4c;--deep:#22b8c8;--crest:#1d6f80}
+:root.guys header{background:linear-gradient(180deg,#06121f,#0b2436 60%,#123a4c)}
+:root.guys .bar{color:#cfeff2}
+:root.guys .setbtn,:root.guys .chip{background:var(--panel);color:var(--ink)}
+:root.guys .leaflet-tile-pane{filter:brightness(.62) saturate(.85) hue-rotate(-8deg)}
+#launch{position:fixed;inset:0;z-index:3000;pointer-events:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(4,20,32,.75),rgba(4,20,32,.35) 75%);animation:lfade 2.3s ease forwards}
+#launch svg{width:min(560px,92vw);overflow:visible}
+#launch .wave{transform-origin:200px 230px;animation:lwave 2.3s ease-out forwards}
+#launch .boat{transform-box:fill-box;transform-origin:center;animation:ljump 2.3s cubic-bezier(.3,.6,.4,1) forwards}
+#launch .drop{transform-box:fill-box;animation:lsplash 2.3s ease-out forwards;opacity:0}
+#launch .yell{font:700 34px Outfit,sans-serif;fill:#ffc42e;opacity:0;animation:lyell 2.3s ease forwards}
+@keyframes lfade{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes lwave{0%{transform:translateX(-120px) scaleY(.4)}35%{transform:translateX(0) scaleY(1)}70%{transform:translateX(60px) scaleY(.8)}100%{transform:translateX(140px) scaleY(.5)}}
+@keyframes ljump{0%{transform:translate(-170px,40px) rotate(0)}30%{transform:translate(-40px,-10px) rotate(-22deg)}55%{transform:translate(60px,-120px) rotate(-12deg)}75%{transform:translate(140px,-60px) rotate(14deg)}90%{transform:translate(180px,28px) rotate(6deg)}100%{transform:translate(200px,34px) rotate(0)}}
+@keyframes lsplash{0%,86%{opacity:0;transform:translate(0,0)}90%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-46px)}}
+@keyframes lyell{0%,40%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1.1)}70%,85%{opacity:1;transform:scale(1)}100%{opacity:0}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:600}
@@ -245,7 +262,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <div class="next" id="next"></div>
   <div class="bar"><span id="updated">Loading forecasts</span><button id="limchip" class="chip" aria-haspopup="dialog"></button></div>
 </div></header>
-<div class="sea" id="sea" aria-hidden="true"><svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path fill="rgba(255,255,255,.35)"/><path fill="#5fd3d6"/><path fill="var(--bg)"/></svg></div>
+<div class="sea" id="sea" aria-hidden="true"><svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path fill="rgba(255,255,255,.35)"/><path fill="var(--crest,#5fd3d6)"/><path fill="var(--bg)"/></svg></div>
 <main><div class="wrap">
   <div id="alerts"></div>
   <div class="viewtog" role="group" aria-label="View" id="viewtog"><button data-v="list">List</button><button data-v="cal">Calendar</button></div>
@@ -271,7 +288,6 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
 <div id="settings" class="sheet" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="set-title">
     <div class="sethead"><h2 id="set-title">Crossing limits</h2><button id="setclose" class="x" aria-label="Close">&times;</button></div>
-    <p class="hint">Start from a preset, then fine-tune. Changes apply right away and are saved on this device.</p>
     <div class="presets" role="group" aria-label="Preset" id="presets"></div>
     <p class="for" id="setfor"></p>
     <form id="setform" novalidate>
@@ -424,18 +440,46 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
       '25 ft Contender': { wave: 3, period: 5, wind: 16, gust: 22, north: 10, advisory: 'caution' },
     },
   };
-  let preset = 'Family trip', raw = null;
+  let preset = 'Family trip', vibe = 'Family trip', raw = null;
   const applyPreset = name => { for (const n of names) Object.assign(L[n], PRESETS[name][n]); };
   applyPreset(preset);
   try {
     const saved = JSON.parse(localStorage.getItem('settings') || 'null');
     if (saved) {
       if (PRESETS[saved.preset] || saved.preset === 'Custom') preset = saved.preset;
+      if (PRESETS[saved.vibe]) vibe = saved.vibe; else if (PRESETS[preset]) vibe = preset;
       for (const n of names) if (saved.boats?.[n]) Object.assign(L[n], saved.boats[n]);
       if (saved.start >= 0 && saved.end > saved.start) { CONFIG.windowStart = saved.start; CONFIG.windowEnd = saved.end; }
     }
   } catch {}
-  const saveSettings = () => { try { localStorage.setItem('settings', JSON.stringify({ preset, boats: Object.fromEntries(names.map(n => [n, L[n]])), start: CONFIG.windowStart, end: CONFIG.windowEnd })); } catch {} };
+  const saveSettings = () => { try { localStorage.setItem('settings', JSON.stringify({ preset, vibe, boats: Object.fromEntries(names.map(n => [n, L[n]])), start: CONFIG.windowStart, end: CONFIG.windowEnd })); } catch {} };
+  // Guys trip turns the whole app to night mode. Custom keeps the look of the preset it came from.
+  const applyTheme = () => {
+    const dark = vibe === 'Guys trip';
+    document.documentElement.classList.toggle('guys', dark);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#06121f' : '#0aa7c0');
+  };
+  applyTheme();
+  const launch = () => {
+    if (reduceMotion) return;
+    document.getElementById('launch')?.remove();
+    const el = document.createElement('div'); el.id = 'launch'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<svg viewBox="0 0 400 260">
+      <defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#10b5c4"/><stop offset="1" stop-color="#10b5c4" stop-opacity="0"/></linearGradient></defs><g class="wave"><path d="M-200 260V200c60 0 110-10 160-40 40-24 70-70 110-80 30-8 58 6 62 30-14-12-34-12-46 0 20-4 34 10 30 26-10 40-60 50-70 64h154v60z" fill="url(#lw)"/>
+      <path d="M90 92c30-8 58 6 62 30-14-12-34-12-46 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>
+      <g class="boat"><g transform="translate(150 130)">
+        <path d="M0 34h96l-12 18H14z" fill="#fff" stroke="#0b3b4f" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M6 44h84" stroke="#e5332a" stroke-width="4"/>
+        <path d="M34 34V20h26l8 14" fill="#e8f6f8" stroke="#0b3b4f" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M40 20V8h20" fill="none" stroke="#0b3b4f" stroke-width="3" stroke-linecap="round"/>
+        <path d="M2 56c-14 4-24 2-34-4M8 58c-8 8-20 10-30 8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+      </g></g>
+      ${[-40, -22, -6, 10, 26, 44].map((dx, i) => `<circle class="drop" cx="${352 + i * 4}" cy="200" r="${5 - (i % 3)}" fill="#bff3f6" style="--dx:${dx}px"/>`).join('')}
+      <text class="yell" x="200" y="40" text-anchor="middle">Send it!</text></svg>`;
+    document.body.append(el);
+    setTimeout(() => el.remove(), 2400);
+  };
   const reanalyze = () => { if (raw) days = analyze(raw); draw(); };
   const hourName = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
   ['f-start', 'f-end'].forEach(id => $(id).innerHTML = Array.from({ length: 16 }, (_, i) => i + 5).map(h => `<option value="${h}">${hourName(h)}</option>`).join(''));
@@ -466,7 +510,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) closeSettings(); });
   $('presets').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !PRESETS[b.dataset.p]) return;
-    preset = b.dataset.p; applyPreset(preset); saveSettings(); fillSettings(); reanalyze();
+    const was = vibe; preset = vibe = b.dataset.p; applyPreset(preset); applyTheme(); saveSettings(); fillSettings(); reanalyze();
+    if (preset === 'Guys trip' && was !== 'Guys trip') launch();
   });
   $('setreset').addEventListener('click', () => { if (PRESETS[preset]) { applyPreset(preset); saveSettings(); fillSettings(); reanalyze(); } });
   $('setform').addEventListener('input', e => {

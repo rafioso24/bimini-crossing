@@ -221,12 +221,12 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     }).addTo(map);
     const pts = CONFIG.points.map(p => [p.lat, p.lon]);
     window.L.polyline(pts, { color: '#0a5c8a', weight: 3, dashArray: '6 6' }).addTo(map);
-    // On phones the full labels overlap, so show numbers and open the details on tap.
+    // On phones the full labels overlap, so open the details on tap.
     const narrow = matchMedia('(max-width:760px)').matches;
     CONFIG.points.forEach((p, i) => {
-      const info = `${i + 1}. ${esc(p.name)}<br>${p.lat}, ${p.lon}<br><a class="lk" href="${docsUrls([p]).wind}" target="_blank" rel="noopener">${LINK_ICON.wind}Wind</a><a class="lk" href="${docsUrls([p]).marine}" target="_blank" rel="noopener">${LINK_ICON.waves}Waves</a>`;
+      const info = `${esc(p.name)}<br>${p.lat}, ${p.lon}<br><a class="lk" href="${docsUrls([p]).wind}" target="_blank" rel="noopener">${LINK_ICON.wind}Wind</a><a class="lk" href="${docsUrls([p]).marine}" target="_blank" rel="noopener">${LINK_ICON.waves}Waves</a>`;
       const m = window.L.circleMarker([p.lat, p.lon], { radius: narrow ? 11 : 7, color: '#fff', weight: 2, fillColor: '#e0115f', fillOpacity: 1 }).addTo(map);
-      if (narrow) m.bindTooltip(`${i + 1}`, { permanent: true, direction: 'top', className: 'pt' }).bindPopup(info);
+      if (narrow) m.bindPopup(info);
       else m.bindTooltip(info, { permanent: true, interactive: true, direction: i % 2 ? 'bottom' : 'top', className: 'pt' });
     });
     map.fitBounds(pts, { padding: [40, 40] });

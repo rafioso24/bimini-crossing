@@ -599,14 +599,15 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   $('setform').addEventListener('submit', e => e.preventDefault());
   $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset).replace(' trip', '<span class="tw"> trip</span>')}</span>` + SLIDERS.replace('<svg', '<svg class="caret"'); $('limchip').setAttribute('aria-label', `Limits: ${preset}. Change limits`);
   let boat = names[0], days = null, alerts = { features: [] }, tileByDate = {}, view = 'list', pick = null;
-  try { if (localStorage.getItem('view') === 'cal') view = 'cal'; } catch {}
+  // Phones and tablets open in Calendar, desktop in List. A view you pick yourself is remembered.
+  view = matchMedia('(max-width:1099px)').matches ? 'cal' : 'list';
+  try { const v = localStorage.getItem('viewPick'); if (v === 'cal' || v === 'list') view = v; } catch {}
   function setView(v) {
     view = v;
     document.querySelector('main').classList.toggle('v-cal', v === 'cal');
     document.querySelectorAll('#viewtog button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-    try { localStorage.setItem('view', v); } catch {}
   }
-  $('viewtog').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  $('viewtog').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setView(b.dataset.v); try { localStorage.setItem('viewPick', b.dataset.v); } catch {} });
   setView(view);
 
   // Phone calendar: one colored square per day. Tap a day to see its full tile below.

@@ -147,7 +147,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <p class="note">How the forecast works: each hour from 7 AM to 4 PM uses the worst of the four points. <span class="tapnote">Tap a point on the map for its forecast links. </span>A go day passes every limit for your boat, with no <a href="https://www.weather.gov/mfl/marine" target="_blank" rel="noopener">NWS marine alert</a>.</p>
   <div class="toggle" role="group" aria-label="Boat" id="toggle"></div>
   <div class="next" id="next"></div>
-  <div class="bar"><span><span id="seastate"></span><span id="updated">Loading forecasts</span></span><button id="refresh">Refresh</button></div>
+  <div class="bar"><span id="updated">Loading forecasts</span><button id="refresh">Refresh</button></div>
 </div></header>
 <div class="sea" id="sea" aria-hidden="true"><svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path fill="rgba(255,255,255,.35)"/><path fill="#5fd3d6"/><path fill="var(--bg)"/></svg></div>
 <main><div class="wrap">
@@ -206,8 +206,6 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const v = today ? today.boats[boat].verdict : 'caution';
     $('sky').innerHTML = ICON[v];
     $('sky').className = v === 'go' ? 'sunny' : '';
-    $('seastate').textContent = today && today.worst.wave != null
-      ? `Today's sea: ${ratio < 0.6 ? 'glassy' : ratio <= 1 ? 'easy' : ratio < 1.5 ? 'choppy' : 'rough'}, ${today.worst.wave} ft. ` : '';
   }
 
   // Map of the forecast points.

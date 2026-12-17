@@ -109,8 +109,7 @@ main{padding:16px 16px 48px}
 .presets{display:flex;gap:4px;background:var(--bg);border-radius:999px;padding:4px}
 .presets button{flex:1;white-space:nowrap;padding:0 10px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--ink)}
 .presets svg{width:20px;height:20px;flex:none}
-.presets .cr{stroke:var(--bg)}.presets button[aria-pressed=true] .cr{stroke:var(--deep)}
-.chip .cr{stroke:#fff}
+.emo{font-size:18px;line-height:1}
 .presets button[aria-pressed=true]{background:var(--deep);color:#fff}
 .for{font-size:14px;font-weight:700;color:var(--muted);margin:14px 0 4px}
 #setform{display:grid;gap:4px}
@@ -485,8 +484,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   ['f-start', 'f-end'].forEach(id => $(id).innerHTML = Array.from({ length: 16 }, (_, i) => i + 5).map(h => `<option value="${h}">${hourName(h)}</option>`).join(''));
   const SLIDERS = $('setbtn').querySelector('svg').outerHTML;
   const PRESET_ICON = {
-    'Family trip': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="4.5" r="2.5"/><path d="M8 8v7M8 10l-3.5 3M8 10l3.5 3M8 15l-2.5 6M8 15l2.5 6"/><circle cx="17.5" cy="10" r="2"/><path d="M17.5 13v4M17.5 14.5l-2.5 2M17.5 14.5l2.5 2M17.5 17l-1.8 4M17.5 17l1.8 4"/></svg>',
-    'Guys trip': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h14c4 0 5-3 4-6l-1.5-7c-.2-1.5.5-2.5 0-4-.5-1.5-3-2-4.5-1l-2 1.5c-1 1-.5 2.5 1 3l1 5.5c-1.5-1.5-4-2.5-6.5-1.5-2 .8-3.5 2.5-5.5 3z" fill="currentColor"/><path class="cr" d="M8 16.5c1.5-1.5 3.5-1.5 5-.5" fill="none" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    'Family trip': '<span class="emo" aria-hidden="true">🧒</span>',
+    'Guys trip': '<span class="emo" aria-hidden="true">💪</span>',
   };
   const FIELDS = ['wave', 'period', 'wind', 'gust', 'north', 'advisory'];
   function fillSettings() {

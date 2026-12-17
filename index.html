@@ -41,7 +41,7 @@ h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0;font-
 a{color:var(--deep)}
 
 /* Header: Bimini water, fading toward the shallows */
-header{background:linear-gradient(180deg,var(--top),var(--mid) 60%,var(--low));color:#fff;padding:28px 16px 8px}
+header{background:linear-gradient(180deg,var(--top),var(--mid) 60%,var(--low));color:#fff;padding:28px 16px 20px;border-radius:0 0 28px 28px}
 header h1{display:flex;align-items:center;gap:12px;font-size:clamp(32px,5vw,52px);font-weight:700;text-shadow:0 2px 0 rgba(0,90,110,.25)}
 #sky{display:inline-flex;width:1.1em;height:1.1em;flex:none}
 #sky svg{width:100%;height:100%}
@@ -287,7 +287,6 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <div class="next" id="next"></div>
   <div class="bar"><span id="updated">Loading forecasts</span><button id="limchip" class="chip" aria-haspopup="dialog"></button></div>
 </div></header>
-<div class="sea" id="sea" aria-hidden="true"><svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path fill="rgba(255,255,255,.35)"/><path fill="var(--crest,#5fd3d6)"/><path fill="var(--bg)"/></svg></div>
 <main><div class="wrap">
   <div id="alerts"></div>
   <div class="viewtog" role="group" aria-label="View" id="viewtog"><button data-v="list">List</button><button data-v="cal">Calendar</button></div>
@@ -374,11 +373,6 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     return d + ' L2400 64 L0 64Z';
   }
   function drawSea(today, lim) {
-    const ratio = today && today.worst.wave != null ? today.worst.wave / lim.wave : 1;
-    const r = Math.min(2, Math.max(0.3, ratio));
-    const paths = $('sea').querySelectorAll('path');
-    [[22, 300], [32, 200], [44, 240]].forEach(([base, wl], i) => paths[i].setAttribute('d', wavePath(r * (7 - i * 1.5), base, wl)));
-    $('sea').style.setProperty('--t', (14 / r).toFixed(1) + 's');
     const v = today ? today.boats[boat].verdict : 'caution';
     $('sky').innerHTML = ICON[v];
     $('sky').className = v === 'go' ? 'sunny' : '';

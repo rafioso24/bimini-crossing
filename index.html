@@ -119,9 +119,9 @@ main{padding:16px 16px 48px}
 .stats svg{width:16px;height:16px;vertical-align:-3px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .chart{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;margin-top:12px}
-.yaxis{display:flex;flex-direction:column;justify-content:space-between;height:48px;font-size:11px;line-height:1;color:var(--muted);text-align:right;margin-top:-5px}
+.yaxis{display:flex;flex-direction:column;justify-content:space-between;height:60px;font-size:11px;line-height:1;color:var(--muted);text-align:right;margin-top:-5px}
 .yaxis span:last-child{margin-bottom:-5px}
-.spark{position:relative;display:flex;align-items:flex-end;gap:2px;height:48px;cursor:pointer;border-bottom:2px solid var(--line)}
+.spark{position:relative;display:flex;align-items:flex-end;gap:2px;height:60px;cursor:pointer;border-bottom:2px solid var(--line)}
 .spark i{flex:1;height:100%;display:flex;align-items:flex-end}
 .spark i{position:relative}
 /* Each hour is one column, colored by its height. A rippled top edge rolls across. */
@@ -173,6 +173,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   main.v-cal .cal{display:block}
   main.v-cal .days{display:none}
   .pick .day.past{display:grid}
+  /* Keep each value next to its label: a fixed label column, values left-aligned beside it. */
+  .stats>div{display:grid;grid-template-columns:5.2em auto;justify-content:start;gap:8px}
   header .wrap{position:relative}
   .menubtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;padding:0;background:rgba(255,255,255,.25);color:#fff}
   .menubtn[aria-expanded=true]{background:#fff;color:var(--deep)}
@@ -438,7 +440,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
           <div>Period<b class="${over(w.period, null, lim.period)}">${w.period == null ? '–' : w.period + ' s'}</b></div>
         </div>
         <div class="chart" title="Wave height by hour, 7 AM to 4 PM. Dashed line is this boat's limit.">
-          <div class="yaxis"><span>${yMax}</span><span>${yMax / 2}</span><span>0</span></div>
+          <div class="yaxis">${[4, 3, 2, 1, 0].map(k => `<span>${yMax * k / 4}</span>`).join('')}</div>
           <div class="spark" data-date="${d.date}">${d.hours.map((h, i) => `<i data-i="${i}" class="${h.wave == null ? '' : h.wave > lim.wave ? 'r' : h.wave >= 0.75 * lim.wave ? 'y' : 'g'}" style="--h:${h.wave == null ? 0 : Math.max(8, h.wave / yMax * 100)}%"></i>`).join('')}<div class="lim" style="bottom:${lim.wave / yMax * 100}%"></div></div>
           <div class="chartx">${d.hours.some(h => h.wave != null)
             ? d.hours.map((h, i) => h.hour % 2 ? `<span style="left:${(i + 0.5) / d.hours.length * 100}%">${h.hour % 12 || 12}${h.hour < 12 ? 'a' : 'p'}</span>` : '').join('')

@@ -100,16 +100,18 @@ main{padding:16px 16px 48px}
 .chart{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;margin-top:12px}
 .yaxis{display:flex;flex-direction:column;justify-content:space-between;height:48px;font-size:11px;line-height:1;color:var(--muted);text-align:right;margin-top:-5px}
 .yaxis span:last-child{margin-bottom:-5px}
-.spark{position:relative;display:flex;align-items:flex-end;gap:0;height:48px;cursor:pointer;border-bottom:2px solid var(--line)}
+.spark{position:relative;display:flex;align-items:flex-end;gap:2px;height:48px;cursor:pointer;border-bottom:2px solid var(--line)}
 .spark i{flex:1;height:100%;display:flex;align-items:flex-end}
-.spark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.spark .g{fill:#2e9e58}
-.spark .y{fill:#f2b705}
-.spark .r{fill:#e0533d}
-.spark .foam{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.8}
-.spark i{position:relative;z-index:1}
-.spark i::after{content:"";display:block;width:100%;height:100%;border-radius:6px}
-.spark i:hover::after,.spark i.on::after{background:rgba(11,59,79,.14)}
+.spark i{position:relative}
+/* Each hour is one column, colored by its height. A rippled top edge rolls across. */
+.spark i::after{content:"";display:block;width:100%;height:var(--h);background:#2e9e58;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6'%3E%3Cpath d='M0 6V3Q4 0 8 3T16 3V6Z'/%3E%3C/svg%3E") 0 0/16px 6px repeat-x,linear-gradient(#000,#000) 0 5px/100% calc(100% - 5px) no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 6'%3E%3Cpath d='M0 6V3Q4 0 8 3T16 3V6Z'/%3E%3C/svg%3E") 0 0/16px 6px repeat-x,linear-gradient(#000,#000) 0 5px/100% calc(100% - 5px) no-repeat}
+.spark i.y::after{background:#f2b705}
+.spark i.r::after{background:#e0533d}
+.spark i:hover::after,.spark i.on::after{filter:brightness(.82)}
+@media (prefers-reduced-motion:no-preference){.spark i::after{animation:roll 1.8s linear infinite}}
+@keyframes roll{to{-webkit-mask-position:16px 0,0 5px;mask-position:16px 0,0 5px}}
 .lim{position:absolute;left:0;right:0;z-index:2;border-top:2px dashed light-dark(#000,#fff);pointer-events:none}
 .chartx{grid-column:2;position:relative;height:16px;font-size:11px;color:var(--muted)}
 .chartx span{position:absolute;top:4px;transform:translateX(-50%);line-height:1}
@@ -205,31 +207,6 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     for (let x = wl / 2; x < 2400; x += wl / 2) d += ` T${x + wl / 2} ${base}`;
     return d + ' L2400 64 L0 64Z';
   }
-  // A rippled wave through each hour's height. Green is under 75% of the limit,
-  // yellow is 75% to 100%, and red is over the limit.
-  function swell(d, yMax, limit) {
-    const n = d.hours.length, H = 48;
-    const p = d.hours.map((h, i) => h.wave == null ? null : [(i + 0.5) * 100 / n, H - h.wave / yMax * H]).filter(Boolean);
-    if (p.length < 2) return '';
-    const yAt = x => {
-      if (x <= p[0][0]) return p[0][1];
-      if (x >= p[p.length - 1][0]) return p[p.length - 1][1];
-      let i = 0; while (p[i + 1][0] < x) i++;
-      const t = (x - p[i][0]) / (p[i + 1][0] - p[i][0]);
-      return p[i][1] + (p[i + 1][1] - p[i][1]) * (1 - Math.cos(Math.PI * t)) / 2;
-    };
-    const pts = [];
-    for (let x = 0; x <= 100; x += 1) pts.push([x, Math.min(H, Math.max(0, yAt(x) - 1.2 * Math.sin(x / 100 * Math.PI * 2 * 9)))]);
-    const top = 'M' + pts.map(q => q[0] + ' ' + q[1].toFixed(2)).join(' L');
-    const area = top + ` L100 ${H} L0 ${H}Z`, id = 'c' + d.date.replace(/-/g, '');
-    const redY = H - limit / yMax * H, yelY = H - 0.75 * limit / yMax * H;
-    return `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>`
-      + `<clipPath id="${id}r"><rect x="0" y="-10" width="100" height="${(redY + 10).toFixed(2)}"/></clipPath>`
-      + `<clipPath id="${id}y"><rect x="0" y="-10" width="100" height="${(yelY + 10).toFixed(2)}"/></clipPath></defs>`
-      + `<path class="g" d="${area}"/><path class="y" d="${area}" clip-path="url(#${id}y)"/><path class="r" d="${area}" clip-path="url(#${id}r)"/>`
-      + `<path class="foam" d="${top}" vector-effect="non-scaling-stroke"/></svg>`;
-  }
-
   function drawSea(today, lim) {
     const ratio = today && today.worst.wave != null ? today.worst.wave / lim.wave : 1;
     const r = Math.min(2, Math.max(0.3, ratio));
@@ -354,7 +331,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
         </div>
         <div class="chart" title="Wave height by hour, 7 AM to 4 PM. Dashed line is this boat's limit.">
           <div class="yaxis"><span>${yMax}</span><span>${yMax / 2}</span><span>0</span></div>
-          <div class="spark" data-date="${d.date}">${swell(d, yMax, lim.wave)}${d.hours.map((h, i) => `<i data-i="${i}" class="${h.wave > lim.wave ? 'n' : ''}" style="--h:${h.wave == null ? 0 : Math.max(3, h.wave / yMax * 100)}%"></i>`).join('')}<div class="lim" style="bottom:${lim.wave / yMax * 100}%"></div></div>
+          <div class="spark" data-date="${d.date}">${d.hours.map((h, i) => `<i data-i="${i}" class="${h.wave == null ? '' : h.wave > lim.wave ? 'r' : h.wave >= 0.75 * lim.wave ? 'y' : 'g'}" style="--h:${h.wave == null ? 0 : Math.max(8, h.wave / yMax * 100)}%"></i>`).join('')}<div class="lim" style="bottom:${lim.wave / yMax * 100}%"></div></div>
           <div class="chartx">${d.hours.some(h => h.wave != null)
             ? d.hours.map((h, i) => h.hour % 2 ? `<span style="left:${(i + 0.5) / d.hours.length * 100}%">${h.hour % 12 || 12}${h.hour < 12 ? 'a' : 'p'}</span>` : '').join('')
             : '<em>no wave data</em>'}</div>

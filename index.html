@@ -669,12 +669,24 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     drawSea(ahead[0], lim);
     // Days between two forecast days.
     const gap = (a, b) => Math.round((new Date(b.date + 'T12:00:00') - new Date(a.date + 'T12:00:00')) / 864e5);
-    // Return: the next good day after the crossing day.
-    const ret = first && go.find(d => d.date > first.date);
+    // Return: every good day after the crossing. Green if any fall within 7 days of it;
+    // otherwise yellow, showing only the later ones.
+    const later = first ? go.filter(d => d.date > first.date) : [];
+    const near = later.filter(d => gap(first, d) <= 7);
+    const rets = near.length ? near : later;
     const card = (title, d, none, tone) => `<div class="${tone}"><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? (d.early ? 'Early look, check again closer in' : `Wind ${d.boats[boat].stats.wind} kt, waves ${d.boats[boat].stats.wave} ft`) : 'Keep watching'}</span></div>`;
+    const md = d => new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const wd = d => new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+    const range = () => {
+      const a = rets[0], z = rets[rets.length - 1];
+      const end = a.date.slice(0, 7) === z.date.slice(0, 7) ? md(z).split(' ')[1] : md(z);
+      const tone = near.length ? 'g' : 'y';
+      const note = (near.length ? '' : 'More than a week after crossing. ') + `${rets.length} good day${rets.length > 1 ? 's' : ''}: ${rets.map(wd).join(', ')}`;
+      return `<div class="${tone}"><small>Good return dates</small><strong>${md(a)}${rets.length > 1 ? ` – ${end}` : ''}</strong><span>${esc(note)}</span></div>`;
+    };
     $('next').innerHTML = `
       ${card('Next good crossing', first, 'None', first ? 'g' : 'r')}
-      ${card('Next good return', ret, 'None', !ret ? 'r' : gap(first, ret) <= 7 ? 'g' : 'y')}`;
+      ${rets.length ? range() : card('Good return dates', null, 'None', 'r')}`;
 
     $('alerts').innerHTML = alerts.error
       ? `<div class="alert">Could not load NWS alerts (${esc(alerts.error)}). Check them yourself before you go.</div>` : '';

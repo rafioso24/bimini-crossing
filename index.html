@@ -223,7 +223,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   {
     if (!window.L) $('map').textContent = 'Map could not load. Check your connection.';
     else {
-    map = window.L.map('map', { scrollWheelZoom: false });
+    map = window.L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25 });
     window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 13, attribution: 'Tiles &copy; Esri, GEBCO, NOAA, Garmin',
     }).addTo(map);
@@ -245,8 +245,9 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
       if (narrow) m.bindPopup(info);
       else m.bindTooltip(info, { permanent: true, interactive: true, direction: i % 2 ? 'bottom' : 'top', offset: i % 2 ? [0, 8] : [0, -40], className: 'pt' });
     });
-    map.fitBounds(pts, { padding: [40, 40] });
-    map.setZoom(map.getZoom() - 1, { animate: false }); // one level out, to show Miami and Bimini land
+    // Desktop zooms out one level to show both coasts. Phones stay closer in.
+    map.fitBounds(pts, { padding: narrow ? [22, 22] : [40, 40] });
+    if (!narrow) map.setZoom(map.getZoom() - 1, { animate: false });
 
     // A little boat that runs over to Bimini and back.
     const boatIcon = window.L.divIcon({ className: 'boat', iconSize: [36, 22], iconAnchor: [18, 18],

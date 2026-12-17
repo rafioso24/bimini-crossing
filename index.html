@@ -101,16 +101,18 @@ main.v-cal .cal{display:block}
 main.v-cal .days{display:none}
 /* One control bar: same height, shape and colors for every control. */
 .controls{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:10px 16px;border-bottom:1px solid var(--line)}
-.cbar{display:flex;align-items:center;gap:10px}
+.cbar{display:flex;align-items:flex-end;gap:10px}
+.cgrp{display:flex;flex-direction:column;gap:3px;flex:none}
+.clabel{font-size:12px;font-weight:700;color:var(--muted);padding-left:12px;line-height:1.2}
 .seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:3px;gap:2px;box-shadow:inset 0 0 0 2px var(--line);flex:none}
 .seg button,.ctl{min-height:40px;padding:0 16px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .seg button{background:transparent;color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff}
-.controls .ctl{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.controls .ctl{min-height:46px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .controls .ctl .caret{opacity:.75;width:17px;height:17px;flex:none}
 #toggle button{gap:5px;padding:0 12px}
 .boatic{flex:none}
-#viewtog{margin-left:auto}
+#viewgrp{margin-left:auto}
 #viewtog button{padding:0 12px}
 #viewtog button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .loader{display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 16px 60px;color:var(--muted);font-weight:700;text-align:center}
@@ -280,6 +282,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
 @media (max-width:420px){
   .cbar{gap:6px}
   #toggle button,#viewtog button,.controls .ctl{padding:0 9px;font-size:14px;gap:4px}
+  .controls .ctl .tw{display:none}
   .sea{height:48px}
 }
 </style>
@@ -298,9 +301,10 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <div class="bar"><span id="updated">Loading forecasts</span></div>
 </div></header>
 <nav class="controls" aria-label="Forecast settings"><div class="wrap cbar">
-  <div class="seg" role="group" aria-label="Boat" id="toggle"></div>
-  <button id="limchip" class="ctl chip" aria-haspopup="dialog"></button>
-  <div class="seg" role="group" aria-label="View" id="viewtog"><button data-v="list" title="List"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg><span>List</span></button><button data-v="cal" title="Calendar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button></div>
+  <div class="cgrp"><span class="clabel" id="boatlabel">Boat size</span><div class="seg" role="group" aria-labelledby="boatlabel" id="toggle"></div></div>
+  <div class="cgrp"><span class="clabel" aria-hidden="true">Limits</span><button id="limchip" class="ctl chip" aria-haspopup="dialog"></button></div>
+  <div class="cgrp" id="viewgrp"><span class="clabel" id="viewlabel">View</span><div class="seg" role="group" aria-labelledby="viewlabel" id="viewtog"><button data-v="list" title="List"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg><span>List</span></button><button data-v="cal" title="Calendar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button></div></div>
+
 </div></nav>
 <main><div class="wrap">
   <div id="alerts"></div>
@@ -555,7 +559,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     $('f-start').value = CONFIG.windowStart; $('f-end').value = CONFIG.windowEnd;
     $('setreset').disabled = preset !== 'Custom';
     $('setreset').textContent = `Reset to ${vibe}`;
-    $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset)}</span>` + SLIDERS.replace('<svg', '<svg class="caret"'); $('limchip').setAttribute('aria-label', `Limits: ${preset}. Change limits`);
+    $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset).replace(' trip', '<span class="tw"> trip</span>')}</span>` + SLIDERS.replace('<svg', '<svg class="caret"'); $('limchip').setAttribute('aria-label', `Limits: ${preset}. Change limits`);
   }
   let lastFocus = null;
   const openSettings = () => { lastFocus = document.activeElement; fillSettings(); $('settings').hidden = false; $('presets').querySelector('[aria-pressed=true]')?.focus({ focusVisible: false }); };
@@ -585,7 +589,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     saveSettings(); fillSettings(); reanalyze();
   });
   $('setform').addEventListener('submit', e => e.preventDefault());
-  $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset)}</span>` + SLIDERS.replace('<svg', '<svg class="caret"'); $('limchip').setAttribute('aria-label', `Limits: ${preset}. Change limits`);
+  $('limchip').innerHTML = (PRESET_ICON[preset] || SLIDERS) + `<span>${esc(preset).replace(' trip', '<span class="tw"> trip</span>')}</span>` + SLIDERS.replace('<svg', '<svg class="caret"'); $('limchip').setAttribute('aria-label', `Limits: ${preset}. Change limits`);
   let boat = names[0], days = null, alerts = { features: [] }, tileByDate = {}, view = 'list', pick = null;
   try { if (localStorage.getItem('view') === 'cal') view = 'cal'; } catch {}
   function setView(v) {
@@ -616,7 +620,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   $('cal').addEventListener('click', e => { const b = e.target.closest('button[data-date]'); if (b) { pick = b.dataset.date; drawCal(); } });
   try { const saved = localStorage.getItem('boat'); if (names.includes(saved)) boat = saved; } catch {}
 
-  $('toggle').innerHTML = names.map(n => `<button id="b-${n.split(' ')[0]}" data-boat="${esc(n)}" aria-label="${esc(n)}" title="${esc(n)}">${BOAT_SVG(n.startsWith('35') ? 32 : 22)}<span aria-hidden="true">${esc(n.split(' ')[0])}'</span></button>`).join('');
+  // Smaller boat first, left to right. 35 ft stays the default.
+  $('toggle').innerHTML = [...names].reverse().map(n => `<button id="b-${n.split(' ')[0]}" data-boat="${esc(n)}" aria-label="${esc(n)}" title="${esc(n)}">${BOAT_SVG(n.startsWith('35') ? 32 : 22)}<span aria-hidden="true">${esc(n.split(' ')[0])}'</span></button>`).join('');
   // Phone menu: holds the boat toggle and the how-it-works note.
   const setMenu = open => { $('menu').classList.toggle('open', open); $('menubtn').setAttribute('aria-expanded', open); };
   $('menubtn').addEventListener('click', e => { e.stopPropagation(); setMenu(!$('menu').classList.contains('open')); });

@@ -13,7 +13,7 @@ const CONFIG = {
   ],
   zones: ['AMZ651', 'AMZ671'],
   boats: {
-    '35 ft Contender': { wave: 4, period: 5, wind: 18, gust: 25, north: 12, advisory: 'caution' },
+    '35 ft Contender': { wave: 3, period: 5, wind: 18, gust: 25, north: 12, advisory: 'caution' },
     '25 ft Contender': { wave: 2, period: 6, wind: 12, gust: 18, north: 7, advisory: 'nogo' },
   },
   minWaveForPeriod: 1, // period rule only applies when waves are at least this big (ft)

@@ -438,11 +438,11 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   // Presets set the limits for both boats. Family trip is the original, careful set.
   const PRESETS = {
     'Family trip': {
-      '35 ft Contender': { wave: 4, period: 5, wind: 18, gust: 25, north: 12, advisory: 'caution' },
+      '35 ft Contender': { wave: 3, period: 5, wind: 18, gust: 25, north: 12, advisory: 'caution' },
       '25 ft Contender': { wave: 2, period: 6, wind: 12, gust: 18, north: 7, advisory: 'nogo' },
     },
     'Guys trip': {
-      '35 ft Contender': { wave: 5, period: 4.5, wind: 22, gust: 30, north: 15, advisory: 'caution' },
+      '35 ft Contender': { wave: 4, period: 4.5, wind: 22, gust: 30, north: 15, advisory: 'caution' },
       '25 ft Contender': { wave: 3, period: 5, wind: 16, gust: 22, north: 10, advisory: 'caution' },
     },
   };
@@ -454,7 +454,9 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     if (saved) {
       if (PRESETS[saved.preset] || saved.preset === 'Custom') preset = saved.preset;
       if (PRESETS[saved.vibe]) vibe = saved.vibe; else if (PRESETS[preset]) vibe = preset;
-      for (const n of names) if (saved.boats?.[n]) Object.assign(L[n], saved.boats[n]);
+      // Presets always load their current values. Only custom limits come from storage.
+      if (preset === 'Custom') { for (const n of names) if (saved.boats?.[n]) Object.assign(L[n], saved.boats[n]); }
+      else if (PRESETS[preset]) applyPreset(preset);
       if (saved.start >= 0 && saved.end > saved.start) { CONFIG.windowStart = saved.start; CONFIG.windowEnd = saved.end; }
     }
   } catch {}

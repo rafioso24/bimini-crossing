@@ -90,6 +90,7 @@ main{padding:16px 16px 48px}
 .verdict b{font:600 16px/1.1 Outfit,sans-serif;white-space:nowrap}
 .verdict.go{background:var(--go-bg);color:var(--go)}.verdict.nogo{background:var(--no-bg);color:var(--no)}.verdict.caution{background:var(--cau-bg);color:var(--cau)}
 .stats{display:grid;gap:1px;font-size:13px;color:var(--muted);border-top:2px dotted var(--line);padding-top:6px;margin-top:8px}
+.stats h4 svg{margin-right:5px;vertical-align:-2px}
 .stats h4{margin:0 0 2px;font:600 14px Outfit,sans-serif;color:var(--deep)}
 .stats>div{display:flex;justify-content:space-between;gap:4px}
 .stats b{color:var(--ink);font-weight:800}
@@ -341,13 +342,13 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
         <h3><span>${fmtDay(d.date)}</span><span class="tag">${!d.past && d.early ? 'Early' : ''}</span></h3>
         <div class="verdict ${b.verdict}">${ICON[b.verdict]}<b>${label[b.verdict]}</b></div>
         <div class="stats">
-          <h4>Wind</h4>
+          <h4>${LINK_ICON.wind}Wind</h4>
           <div>Speed<b class="${over(w.wind, lim.wind)}">${w.wind} kt</b></div>
           <div>Gust<b class="${over(w.gust, lim.gust)}">${w.gust} kt</b></div>
           <div>Direction<b title="Wind from the ${w.compass ?? '?'} (about ${w.dir ?? '?'}°). Arrow shows where it blows.">${w.compass ? `<svg viewBox="0 0 16 16" style="transform:rotate(${COMPASS.indexOf(w.compass) * 45 + 180}deg)" aria-hidden="true"><path d="M8 14.5V2.5M4 6.5l4-4 4 4"/></svg>${w.compass}` : '–'}</b></div>
         </div>
         <div class="stats">
-          <h4>Waves</h4>
+          <h4>${LINK_ICON.waves}Waves</h4>
           <div>Height<b class="${over(w.wave, lim.wave)}">${w.wave == null ? '–' : w.wave + ' ft'}</b></div>
           <div>Period<b class="${over(w.period, null, lim.period)}">${w.period == null ? '–' : w.period + ' s'}</b></div>
         </div>

@@ -106,6 +106,10 @@ main{padding:16px 16px 48px}
 .cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dw{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
 .cal button{aspect-ratio:1;min-height:44px;padding:0;border-radius:12px;font:600 16px Outfit,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cal button svg{width:18px;height:18px;margin-top:3px}
+.cal .key span{display:inline-flex;align-items:center;gap:5px}
+.cal .key svg{width:18px;height:18px}
+.cal .key .kr{color:#e0533d}
 .cal button small{font:700 10px 'Nunito Sans',sans-serif;opacity:.9}
 .cal button.g{background:#2e9e58}.cal button.y{background:#f2b705;color:#3a2a00}.cal button.r{background:#e0533d}
 .cal button.p{background:var(--line);color:var(--muted)}
@@ -481,10 +485,10 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const cells = Array(lead).fill('<span></span>').concat(days.map(d => {
       const dt = new Date(d.date + 'T12:00:00'), v = d.boats[boat].verdict;
       const cls = d.past ? 'p' : tone[v];
-      return `<button data-date="${d.date}" class="${cls}${d.date === today ? ' today' : ''}" aria-pressed="${d.date === pick}" aria-label="${fmtDay(d.date)}: ${d.past ? 'past' : label[v]}">${dt.getDate()}${dt.getDate() === 1 || d === days[0] ? `<small>${dt.toLocaleDateString('en-US', { month: 'short' })}</small>` : ''}</button>`;
+      return `<button data-date="${d.date}" class="${cls}${d.date === today ? ' today' : ''}" aria-pressed="${d.date === pick}" aria-label="${fmtDay(d.date)}: ${d.past ? 'past' : label[v]}">${dt.getDate()}${dt.getDate() === 1 || d === days[0] ? `<small>${dt.toLocaleDateString('en-US', { month: 'short' })}</small>` : ''}${d.past ? '' : ICON[v]}</button>`;
     }));
     $('cal').innerHTML = `<div class="grid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span class="dw">${x}</span>`).join('')}${cells.join('')}</div>
-      <div class="key"><span><i style="background:#2e9e58"></i>${label.go}</span><span><i style="background:#f2b705"></i>${label.caution}</span><span><i style="background:#e0533d"></i>${label.nogo}</span></div>
+      <div class="key"><span class="kg">${ICON.go}${label.go}</span><span class="ky">${ICON.caution}${label.caution}</span><span class="kr">${ICON.nogo}${label.nogo}</span></div>
       <div class="pick">${tileByDate[pick]}</div>`;
   }
   $('cal').addEventListener('click', e => { const b = e.target.closest('button[data-date]'); if (b) { pick = b.dataset.date; drawCal(); } });

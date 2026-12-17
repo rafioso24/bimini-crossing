@@ -6,7 +6,7 @@
 <title>Bimini Crossing Windows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#fdf6e9,#08222c);--panel:light-dark(#fff,#0f3340);--ink:light-dark(#0b3b4f,#eaf7f8);--muted:light-dark(#5b7a86,#9bc0c6);
@@ -17,8 +17,8 @@
   --top:#0aa7c0;--mid:#2cc6cf;--low:#8fe3dc}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Nunito Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:600}
 .wrap{max-width:1240px;margin:0 auto}
 a{color:var(--deep)}
 
@@ -34,16 +34,16 @@ header h1{display:flex;align-items:center;gap:12px;font-size:clamp(32px,5vw,52px
 header .note{font-size:15px;margin:12px 0 0;color:#f2fffe;max-width:70ch}
 header .note a{color:#fff;font-weight:700}
 .tapnote{display:none}
-.leaflet-container{font-family:Nunito,sans-serif}
-.leaflet-tooltip.pt{font:700 12px Nunito,sans-serif;color:#0b3b4f;border-radius:10px}
+.leaflet-container{font-family:'Nunito Sans',sans-serif}
+.leaflet-tooltip.pt{font:700 12px 'Nunito Sans',sans-serif;color:#0b3b4f;border-radius:10px}
 .leaflet-tooltip.pt a{color:var(--deep);font-weight:800;margin-right:8px}
-.leaflet-popup-content{font:14px/1.5 Nunito,sans-serif;color:#0b3b4f}
+.leaflet-popup-content{font:14px/1.5 'Nunito Sans',sans-serif;color:#0b3b4f}
 .leaflet-popup-content a{color:var(--deep);font-weight:800;margin-right:12px;display:inline-block;padding:6px 0}
 .boat{filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .boat svg{transition:transform .3s}
 .lk svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
-button{font:700 15px Nunito,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#fff;color:var(--deep);cursor:pointer}
+button{font:700 15px 'Nunito Sans',sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#fff;color:var(--deep);cursor:pointer}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .toggle{display:inline-flex;background:rgba(255,255,255,.25);border-radius:999px;padding:4px;gap:4px;margin-top:20px}
 .toggle button{background:transparent;color:#fff}
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
 .next div{background:var(--panel);color:var(--ink);border-radius:22px;padding:16px 20px;box-shadow:0 6px 0 rgba(0,90,110,.18)}
 .next small{color:var(--muted);font-size:15px;font-weight:700}
-.next strong{display:block;font:600 clamp(26px,3.4vw,36px)/1.1 Fredoka,sans-serif;margin-top:4px;color:var(--deep)}
+.next strong{display:block;font:600 clamp(26px,3.4vw,36px)/1.1 Outfit,sans-serif;margin-top:4px;color:var(--deep)}
 .next span{color:var(--muted);font-size:14px}
 .next .g{background:light-dark(#dcf5e3,#123d22);box-shadow:0 6px 0 #2e9e58}.next .g strong{color:light-dark(#1d7a40,#7ee0a0)}
 .next .y{background:light-dark(#fff2c6,#3f330b);box-shadow:0 6px 0 #e0a100}.next .y strong{color:light-dark(#9a6b00,#ffd36b)}
@@ -82,14 +82,14 @@ main{padding:16px 16px 48px}
 .day.early{opacity:.85}
 .day.past{background:transparent;box-shadow:none;border:2px solid var(--line);filter:grayscale(1);opacity:.55}
 .day h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.tag{font:700 12px Nunito,sans-serif;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px}
+.tag{font:700 12px 'Nunito Sans',sans-serif;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px}
 .tag:empty{display:none}
-.verdict{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 10px;margin:8px 0}
+.verdict{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 10px;margin:8px 0 8px auto;width:fit-content}
 .verdict svg{width:22px;height:22px;flex:none}
-.verdict b{font:600 16px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.verdict b{font:600 16px/1.1 Outfit,sans-serif;white-space:nowrap}
 .verdict.go{background:var(--go-bg);color:var(--go)}.verdict.nogo{background:var(--no-bg);color:var(--no)}.verdict.caution{background:var(--cau-bg);color:var(--cau)}
 .stats{display:grid;gap:1px;font-size:13px;color:var(--muted);border-top:2px dotted var(--line);padding-top:6px;margin-top:8px}
-.stats h4{margin:0 0 2px;font:600 14px Fredoka,sans-serif;color:var(--deep)}
+.stats h4{margin:0 0 2px;font:600 14px Outfit,sans-serif;color:var(--deep)}
 .stats>div{display:flex;justify-content:space-between;gap:4px}
 .stats b{color:var(--ink);font-weight:800}
 .stats b.over{color:var(--no)}
@@ -107,7 +107,7 @@ main{padding:16px 16px 48px}
 .chartx{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
 #tip{position:fixed;z-index:1000;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.4;max-width:220px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #tip[hidden]{display:none}
-#tip b{font:600 15px Fredoka,sans-serif}
+#tip b{font:600 15px Outfit,sans-serif}
 details{margin-top:10px;font-size:14px}
 summary{cursor:pointer;color:var(--muted);min-height:32px;font-weight:700}
 details ul{margin:6px 0 0;padding-left:18px}
@@ -131,7 +131,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   .tapnote{display:inline}
   .day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start;padding:14px}
   .day h3{align-self:center}
-  .day .verdict{margin:0}
+  .day .verdict{margin:0;justify-self:end}
   .day .chart,.day details{grid-column:1/-1}
   .day.past{display:none}
   summary{min-height:44px;line-height:44px}

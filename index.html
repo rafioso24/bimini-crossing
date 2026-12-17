@@ -147,7 +147,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   <p class="note">How the forecast works: each hour from 7 AM to 4 PM uses the worst of the four points. <span class="tapnote">Tap a point on the map for its forecast links. </span>A go day passes every limit for your boat, with no <a href="https://www.weather.gov/mfl/marine" target="_blank" rel="noopener">NWS marine alert</a>.</p>
   <div class="toggle" role="group" aria-label="Boat" id="toggle"></div>
   <div class="next" id="next"></div>
-  <div class="bar"><span id="updated">Loading forecasts</span><button id="refresh">Refresh</button></div>
+  <div class="bar"><span id="updated">Loading forecasts</span></div>
 </div></header>
 <div class="sea" id="sea" aria-hidden="true"><svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path fill="rgba(255,255,255,.35)"/><path fill="#5fd3d6"/><path fill="var(--bg)"/></svg></div>
 <main><div class="wrap">
@@ -366,19 +366,16 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   addEventListener('scroll', () => { if (!tip.hidden) hideTip(); }, { passive: true });
 
   async function load() {
-    $('refresh').disabled = true;
     $('updated').textContent = 'Loading forecasts';
     try {
       const data = await fetchAll(fetch, daysSinceMonday());
       days = analyze(data); alerts = data.alerts; draw();
       $('updated').textContent = 'Updated ' + new Date().toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
     } catch (e) {
-      $('days').innerHTML = `<div class="err">Could not load the forecast: ${esc(e.message)}. Check your connection and press Refresh.</div>`;
+      $('days').innerHTML = `<div class="err">Could not load the forecast: ${esc(e.message)}. Check your connection and reload the page.</div>`;
       $('updated').textContent = 'Load failed';
     }
-    $('refresh').disabled = false;
   }
-  $('refresh').addEventListener('click', load);
   load();
 }
 </script>

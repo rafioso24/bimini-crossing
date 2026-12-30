@@ -192,6 +192,10 @@ main.v-cal .days{display:none}
 .verdict svg{width:22px;height:22px;flex:none}
 .verdict b{font:600 16px/1.1 Outfit,sans-serif;white-space:nowrap}
 .verdict.go{background:var(--go-bg);color:var(--go)}.verdict.nogo{background:var(--no-bg);color:var(--no)}.verdict.caution{background:var(--cau-bg);color:var(--cau)}
+.best{border-radius:12px;padding:6px 10px;margin:8px 0;background:var(--go-bg);color:var(--go);font-size:13px;line-height:1.3}
+.best b{display:block;font:600 16px/1.2 Outfit,sans-serif}
+.best span{color:var(--cau);font-weight:700}
+.best.part{background:var(--cau-bg)}.best.part,.best.part b{color:var(--cau)}
 .stats{display:grid;gap:1px;font-size:13px;color:var(--muted);border-top:2px dotted var(--line);padding-top:6px;margin-top:8px}
 .stats h4 svg{margin-right:5px;vertical-align:-2px}
 .stats h4{margin:0 0 2px;font:600 14px Outfit,sans-serif;color:var(--deep)}
@@ -275,7 +279,8 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   .day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start;padding:14px}
   .day h3{align-self:center}
   .day .verdict{margin:0;justify-self:end}
-  .day .chart,.day details{grid-column:1/-1}
+  .day .chart,.day details,.day .best{grid-column:1/-1}
+  .day .best{margin:10px 0 0}
   .day.past{display:none}
   summary{min-height:44px;line-height:44px}
   .controls{padding:8px 16px}
@@ -298,7 +303,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
   </div>
   <div id="mapbox"><div id="map"></div></div>
   <div id="menu" class="menu">
-  <p class="note">How the forecast works: each hour from 7 AM to 4 PM uses the worst of the four points. <span class="tapnote">Tap a point on the map for its forecast links. </span>A go day passes every limit for your boat, with no <a href="https://www.weather.gov/mfl/marine" target="_blank" rel="noopener">NWS marine alert</a>.</p>
+  <p class="note">How the forecast works: each hour from 7 AM to 4 PM uses the worst of the four points. <span class="tapnote">Tap a point on the map for its forecast links. </span>A go day is within your limits for more than half of those hours, with no <a href="https://www.weather.gov/mfl/marine" target="_blank" rel="noopener">NWS marine alert</a>.</p>
   </div>
   <div class="next" id="next"></div>
   <div class="bar"><span id="updated">Loading forecasts</span></div>
@@ -347,6 +352,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
       <ul>
         <li>Wind and waves: Open-Meteo. Alerts: NWS zones AMZ651 and AMZ671.</li>
         <li>North wind fights the Gulf Stream, so it has its own limit.</li>
+        <li>Best hours are the longest calm stretch of the day. Speed, gusts and waves shown are for the calm hours.</li>
         <li>Days 6 and later are an early look.</li>
         <li>Always check the <a href="https://www.weather.gov/mfl/marine" target="_blank" rel="noopener">NWS forecast</a> before you go.</li>
       </ul>
@@ -674,7 +680,9 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
     const later = first ? go.filter(d => d.date > first.date) : [];
     const near = later.filter(d => gap(first, d) <= 7);
     const rets = near.length ? near : later;
-    const card = (title, d, none, tone) => `<div class="${tone}"><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? (d.early ? 'Early look, check again closer in' : `Wind ${d.boats[boat].stats.wind} kt, waves ${d.boats[boat].stats.wave} ft`) : 'Keep watching'}</span></div>`;
+    const bestText = b => b.best.from === b.best.to ? hourName(b.best.from) : `${hourName(b.best.from)} to ${hourName(b.best.to)}`;
+    const partDay = d => { const b = d.boats[boat]; return b.best && b.nRough ? `Best hours ${bestText(b)}. ` : ''; };
+    const card = (title, d, none, tone) => `<div class="${tone}"><small>${title}</small><strong>${d ? fmtDay(d.date) : none}</strong><span>${d ? partDay(d) + (d.early ? 'Early look, check again closer in' : `Wind ${d.boats[boat].stats.wind} kt, waves ${d.boats[boat].stats.wave} ft`) : 'Keep watching'}</span></div>`;
     const md = d => new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const wd = d => new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' });
     const range = () => {
@@ -700,6 +708,7 @@ td.on,th.on{font-weight:800;color:var(--ink);background:var(--go-bg)}
       return `<article class="day${d.past ? ' past' : d.early ? ' early' : ''}${d.date === todayISO() ? ' today' : ''}${!d.past && b.verdict === 'go' ? ' go-day' : ''}">
         <h3><span>${fmtDay(d.date)}</span><span class="tag">${!d.past && d.early ? 'Early' : ''}</span></h3>
         <div class="verdict ${b.verdict}">${ICON[b.verdict]}<b>${label[b.verdict]}</b></div>
+        ${b.best && !d.past && b.verdict !== 'nogo' && w.wave != null ? `<div class="best${b.nRough ? ' part' : ''}">Best hours<b>${bestText(b)}</b>${b.nRough ? `<span>Rough ${b.nRough} of ${d.hours.length} hours</span>` : ''}</div>` : ''}
         <div class="stats">
           <h4>${LINK_ICON.wind}Wind</h4>
           <div>Speed<b class="${over(w.wind, lim.wind)}">${w.wind} kt</b></div>
